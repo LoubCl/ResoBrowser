@@ -2,6 +2,32 @@
 
 A native **FreeFrameGL (FFGL 2.x) Source Plugin** (`FF_SOURCE`) for **Resolume Arena & Avenue 7+** that embeds a hardware-accelerated web browser directly into Resolume's **Sources** panel, complete with a **URL** input section and full clip controls in the Clip Properties panel.
 
+## Download & Install (No Building Required)
+
+Grab the latest pre-built plugin from the **[Releases page](https://github.com/LoubCl/ResoBrowser/releases/latest)**:
+
+### Windows (x64)
+1. Download **`BrowserSource-Windows-x64.zip`** and unzip it.
+2. Drag **`BrowserSource.dll`** into your Resolume Extra Effects folder:
+   ```text
+   C:\Users\<YourUsername>\Documents\Resolume Arena\Extra Effects\
+   ```
+   *(or `Resolume Avenue\Extra Effects\`)*
+
+### macOS (Apple Silicon & Intel)
+1. Download **`BrowserSource-macOS-Universal.zip`** and unzip it.
+2. Drag **`BrowserSource.bundle`** into your Resolume Extra Effects folder:
+   ```text
+   ~/Documents/Resolume Arena/Extra Effects/
+   ```
+   *(or `/Library/Application Support/Resolume Arena/plugins/vfx/`)*
+3. If macOS Gatekeeper blocks the downloaded plugin, clear quarantine once in Terminal:
+   ```bash
+   xattr -cr ~/Documents/Resolume\ Arena/Extra\ Effects/BrowserSource.bundle
+   ```
+
+Then restart Resolume, look under the **Sources** tab for **Browser Source**, drag it onto a clip slot, and enter your desired URL in the **Browser Source -> URL** field in the Clip panel.
+
 ## Features
 
 - **Native Clip Options UI (Grouped Parameters)**:
@@ -28,24 +54,6 @@ A native **FreeFrameGL (FFGL 2.x) Source Plugin** (`FF_SOURCE`) for **Resolume A
 |----------|----------------|---------------|
 | **Windows (x64)** | Microsoft Edge WebView2 (`WebView2LoaderStatic.lib` statically linked) | `BrowserSource.dll` |
 | **macOS (Universal / Apple Silicon / Intel)** | Apple `WKWebView` (`WebKit.framework` + `Cocoa.framework`) | `BrowserSource.bundle` |
-
-## Installation in Resolume
-
-### Windows
-Copy `build/Release/BrowserSource.dll` to your Resolume Extra Effects folder:
-```text
-C:\Users\<YourUsername>\Documents\Resolume Arena\Extra Effects\BrowserSource.dll
-```
-*(or `Resolume Avenue\Extra Effects\`)*
-
-### macOS
-Build on macOS using CMake and copy `BrowserSource.bundle` to:
-```text
-~/Documents/Resolume Arena/Extra Effects/BrowserSource.bundle
-```
-*(or `/Library/Application Support/Resolume Arena/plugins/vfx/`)*
-
-Then open Resolume, look under the **Sources** tab for **Browser Source**, drag it onto a clip slot, and enter your desired URL in the **Browser Source -> URL** field in the Clip panel.
 
 ## Building from Source
 

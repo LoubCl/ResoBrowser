@@ -1,10 +1,20 @@
-name: Build Resolume Browser Source (macOS & Windows)
+name: Build & Release Resolume Browser Source
 
 on:
   push:
     branches: [ main, master ]
+    tags:
+      - 'v*'
   pull_request:
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Version tag to publish as a GitHub Release (e.g. v1.0.0). Leave empty for a build-only run.'
+        required: false
+        default: 'v1.0.0'
+
+permissions:
+  contents: write
 
 jobs:
   build-macos:
@@ -48,8 +58,58 @@ jobs:
           cmake -B build -A x64
           cmake --build build --config Release
 
+      - name: Package Windows DLL
+        shell: pwsh
+        run: |
+          Compress-Archive -Path build/Release/BrowserSource.dll -DestinationPath build/Release/BrowserSource-Windows-x64.zip -Force
+
       - name: Upload Windows DLL Artifact
         uses: actions/upload-artifact@v4
         with:
           name: BrowserSource-Windows-x64
-          path: build/Release/BrowserSource.dll
+          path: build/Release/BrowserSource-Windows-x64.zip
+
+  release:
+    name: Publish GitHub Release
+    needs: [build-macos, build-windows]
+    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.release_tag != '')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download Built Artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.release_tag || github.ref_name }}
+          name: Resolume Browser Source ${{ inputs.release_tag || github.ref_name }}
+          generate_release_notes: true
+          body: |
+            ## Quick Install (No Building Required)
+
+            ### Windows (x64)
+            1. Download **`BrowserSource-Windows-x64.zip`** below and unzip it.
+            2. Drag **`BrowserSource.dll`** into:
+               ```text
+               Documents\Resolume Arena\Extra Effects\
+               ```
+               *(or `Documents\Resolume Avenue\Extra Effects\`)*
+            3. Restart Resolume — **Browser Source** will appear under the **Sources** tab.
+
+            ### macOS (Apple Silicon & Intel)
+            1. Download **`BrowserSource-macOS-Universal.zip`** below and unzip it.
+            2. Drag **`BrowserSource.bundle`** into:
+               ```text
+               ~/Documents/Resolume Arena/Extra Effects/
+               ```
+            3. If macOS Gatekeeper blocks the downloaded plugin, run once in Terminal:
+               ```bash
+               xattr -cr ~/Documents/Resolume\ Arena/Extra\ Effects/BrowserSource.bundle
+               ```
+            4. Restart Resolume — **Browser Source** will appear under the **Sources** tab.
+          files: |
+            dist/BrowserSource-Windows-x64.zip
+            dist/BrowserSource-macOS-Universal.zip
